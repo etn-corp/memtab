@@ -18,7 +18,7 @@ env:
 
 jobs:
   build-image:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       # workaround when working in container, https://github.com/actions/runner/issues/2058
       # use ${{ env.WORKSPACE }} in succeeding steps to access github workspace path
