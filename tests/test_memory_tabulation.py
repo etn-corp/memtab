@@ -110,7 +110,8 @@ def _add_config_args(config_files: List[str]) -> List[str]:
     """Build arguments for configuration files."""
     args = []
     for config_file in config_files:
-        args.extend(["--config", config_file])
+        if config_file:
+            args.extend(["--config", config_file])
     return args
 
 
@@ -406,7 +407,8 @@ def when_agent_runs_memory_tabulation_command(
         current_dir = os.getcwd()
         os.chdir(working_dir)
         try:
-            runner.invoke(app, args, catch_exceptions=False, color=True, env=env)
+            result = runner.invoke(app, args, catch_exceptions=False, color=True, env=env)
+            assert result.exit_code == 0, result.output
         finally:
             os.chdir(current_dir)
     yield output_files
@@ -600,7 +602,8 @@ def test_find_symbol_for_address_returns_none_outside_symbol_range() -> None:
         index=[100, 200],
     )
 
-    assert tabulator._Memtab__find_symbol_for_address(50) is None
-    assert tabulator._Memtab__find_symbol_for_address(150) is None
-    assert tabulator._Memtab__find_symbol_for_address(100) == 100
-    assert tabulator._Memtab__find_symbol_for_address(205) == 200
+    find_symbol = tabulator._Memtab__find_symbol_for_address  # ty: ignore[missing-attribute]
+    assert find_symbol(50) is None
+    assert find_symbol(150) is None
+    assert find_symbol(100) == 100
+    assert find_symbol(205) == 200

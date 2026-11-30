@@ -13,7 +13,7 @@ repos:
       - id: no-commit-to-branch
         args: [--branch, main]  # this is just a helper, as main is already protected in GitHub
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.15.15
+    rev: v0.17.6
     hooks:
       # Run the linter.
       - id: ruff
@@ -22,7 +22,7 @@ repos:
       - id: ruff-format
   - repo: https://github.com/astral-sh/uv-pre-commit
     # uv version.
-    rev: 0.11.18
+    rev: 0.13.10
     hooks:
       - id: uv-lock
   - repo: https://github.com/econchick/interrogate
@@ -62,17 +62,17 @@ repos:
         - sphinxcontrib-images
         - sphinx-design
   - repo: https://github.com/astral-sh/ty-pre-commit
-    rev: v0.0.49
+    rev: v0.0.114
     hooks:
       - id: ty
   - repo: https://github.com/python-jsonschema/check-jsonschema
-    rev: 0.37.2
+    rev: 0.40.0
     hooks:
     - id: check-jsonschema
       args: ["--schemafile", "src/memtab/schemas/memtab_config_file_schema.json"]
       files: "^tests/.*.yml$"
   - repo: https://github.com/rstcheck/rstcheck
-    rev: v6.2.5
+    rev: v6.3.1
     hooks:
       - id: rstcheck
         additional_dependencies: [sphinx]
@@ -83,11 +83,11 @@ repos:
       - id: doc8
         args: ["--ignore-path", "docs/_build"]
   - repo: https://github.com/crate-ci/typos
-    rev: v1.47.0
+    rev: v1.52.2
     hooks:
       - id: typos
   - repo: https://github.com/codespell-project/codespell
-    rev: v2.4.2
+    rev: v2.4.3
     hooks:
     - id: codespell
       additional_dependencies:
@@ -98,6 +98,7 @@ repos:
       - id: check-copyright
         args: ['--config', 'docs/copyright_config.yaml']
   - repo: https://github.com/commit-check/commit-check
+    # Newer releases no longer provide check-commit-signoff.
     rev: v0.10.2
     hooks:
     -   id: check-commit-signoff

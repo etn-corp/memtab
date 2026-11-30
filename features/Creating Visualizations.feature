@@ -15,3 +15,19 @@ Feature: Creating Visualizations
     Scenario: Listing Available Report Formats from memtab
         When I run the memtab tool with the list-reports flag
         Then I should see a list of available report formats
+
+    Scenario: Discovering installed report plugins
+        Given an installed report plugin
+        When I discover installed report plugins twice
+        Then the plugin instance and its distribution should be registered once
+
+    Scenario Outline: Parsing repeated report options
+        Given a memtab JSON file
+        And an installed report plugin
+        When I run <command> with repeated report options
+        Then the plugin should receive each requested report filename
+
+        Examples:
+            | command   |
+            | memtab    |
+            | memtabviz |

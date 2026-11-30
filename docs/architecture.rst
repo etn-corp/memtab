@@ -10,7 +10,7 @@ into distinct modules. This document describes the overall architecture of the p
 rationale behind the design decisions.
 
 
-The general proess the application follows is:
+The general process the application follows is:
 
 
 .. mermaid::
