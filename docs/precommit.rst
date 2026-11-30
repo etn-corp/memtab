@@ -19,6 +19,8 @@ Python is a dynamically typed language - type hints are only used at edit time a
 ty checks those hints statically, catching bugs like wrong argument types, missing attributes, and unreachable code before they cause runtime errors.
 
 ty is run via the `astral-sh/ty-pre-commit <https://github.com/astral-sh/ty-pre-commit>`_ hook (which prek uses from the pre-commit hook ecosystem).
+The hook runs ``uv check`` with pinned uv and ty versions.
+Use uv 0.13.10 or newer when preparing hook environments; older uv releases cannot parse the hook's hashed build dependencies.
 Unlike mypy, ty bundles its own typeshed, so the hook requires no ``additional_dependencies`` for standard-library stubs.
 Third-party stub packages (e.g. ``types-pyyaml``) are still installed in the project's virtual environment and ty picks them up automatically.
 

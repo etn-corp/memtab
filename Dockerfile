@@ -1,4 +1,4 @@
-FROM python:3.9-slim AS memtab_container
+FROM python:3.13-slim AS memtab_container
 
 # Install uv
 RUN pip install uv
@@ -15,8 +15,7 @@ RUN apt update -y
 RUN apt install wget binutils build-essential ca-certificates clang -y
 
 # Install memtab package via uv
-RUN uv python install
-RUN uv sync
+RUN uv sync --locked --python /usr/local/bin/python
 
 # now download the arm cross-compiler
 RUN wget https://developer.arm.com/-/media/Files/downloads/gnu/14.2.rel1/binrel/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi.tar.xz

@@ -9,23 +9,19 @@ is easier to use."""
 import json as js
 import logging
 import os
+from dataclasses import dataclass
 from glob import glob
 from importlib.metadata import version as vers
 from pathlib import Path
-from typing import List, Tuple, cast
+from typing import List
 
-import click
 import pluggy
 import typer
-from click.core import Context, Parameter
 from typing_extensions import Annotated, Optional
 
 from memtab.memtab import Memtab
 from memtab.viz import MemtabMarkdownReportSpec
 from memtab.vizhookspecs import MemtabVisualizerSpec
-
-# ReportType.convert() returns (report_name, filename) — alias for readability
-ReportParsed = Tuple[str, str]
 
 # region plugin manager
 classname = "memtab"
@@ -60,10 +56,11 @@ def custom_entry_point_load() -> None:
             plugin_instance = plugin_class()  # this is where we differ
             pm.register(plugin_instance, name=ep.name)
 
-            # accessing the private member of the plugin manager, _plugin_distinfo,
-            # is a fragile way to get the distribution information, but we need to
-            # add the class somehow. get_plugins() returns value, not reference.
-            pm._plugin_distinfo.append((plugin_class, DistFacade(dist)))
+            if hasattr(pm, "list_plugin_distributions"):
+                pm._plugin_distinfo.append((plugin_instance, dist))
+            else:
+                # Pluggy <1.7 (Python 3.9) stores legacy metadata wrappers.
+                pm._plugin_distinfo.append((plugin_instance, DistFacade(dist)))
 
 
 custom_entry_point_load()
@@ -73,24 +70,19 @@ pm.register(MemtabMarkdownReportSpec())
 
 
 # region handler for report argument
-class ReportType(click.ParamType):
+@dataclass(frozen=True)
+class ReportType:
     """Custom type to parse --report arguments as 'type[:filename]'."""
 
-    name = "report"
+    report_name: str
+    filename: str
 
-    def convert(self, value: str, param: Optional["Parameter"], ctx: Optional["Context"]) -> Tuple[str, str]:
+    @classmethod
+    def parse(cls, value: str) -> "ReportType":
         """Split the input into two parts: report_type and optional filename, using ':' as an optional delimiter."""
-        filename = ""
-        if ":" in value:
-            parts = value.split(":", 1)
-            report_type = parts[0]
-            filename = parts[1]
-        else:
-            report_type = value
-        return (report_type, filename)
+        report_name, _, filename = value.partition(":")
+        return cls(report_name, filename)
 
-
-report_type = ReportType()
 
 # endregion
 
@@ -135,14 +127,13 @@ def __find_report_formats() -> List[str]:  # pragma: no cover
 def __gen_reports(reports: Optional[List[ReportType]], tabulator: Memtab) -> None:
     if reports is None:
         return
-    # ReportType.convert() returns Tuple[str, str]; cast the list once so ty knows the item shape
-    for requested_report_name, requested_report_filename in cast(List[ReportParsed], reports):
+    for report in reports:
         for plugin in pm.get_plugins():
-            if hasattr(plugin, "report_name") and plugin.report_name == requested_report_name:
-                plugin.generate_report(memtab=tabulator, filename=requested_report_filename)
+            if hasattr(plugin, "report_name") and plugin.report_name == report.report_name:
+                plugin.generate_report(memtab=tabulator, filename=report.filename)
                 break
         else:
-            logging.warning(f"Report type {requested_report_name} not found in {__find_report_formats()}")
+            logging.warning(f"Report type {report.report_name} not found in {__find_report_formats()}")
             continue
 
 
@@ -200,7 +191,7 @@ def memtab(
     report: Annotated[
         Optional[List[ReportType]],
         typer.Option(
-            click_type=report_type,
+            parser=ReportType.parse,
             help="Generate report(s) via a plugin. Can be provided multiple times. "
             "If you wish to provide a filename, use a : delimiter, like --report markdown:file.md. "
             "If none is provided, it will use a default filename determined by the plugin itself.",
@@ -265,7 +256,7 @@ def memtabviz(
     report: Annotated[
         Optional[List[ReportType]],
         typer.Option(
-            click_type=report_type,
+            parser=ReportType.parse,
             help="Generate report(s) via a plugin. Can be provided multiple times. "
             "If you wish to provide a filename, use a : delimiter, like --report markdown:file.md. "
             "If none is provided, it will use a default filename determined by the plugin itself.",
