@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from glob import glob
 from importlib.metadata import version as vers
 from pathlib import Path
-from typing import List
+from typing import List, Tuple, Union, cast
 
 import pluggy
 import typer
@@ -57,7 +57,9 @@ def custom_entry_point_load() -> None:
             pm.register(plugin_instance, name=ep.name)
 
             if hasattr(pm, "list_plugin_distributions"):
-                pm._plugin_distinfo.append((plugin_instance, dist))
+                # The list's type differs between Pluggy versions; this branch stores a Distribution.
+                distinfo = cast(List[Tuple[object, Union[importlib.metadata.Distribution, DistFacade]]], pm._plugin_distinfo)
+                distinfo.append((plugin_instance, dist))
             else:
                 # Pluggy <1.7 (Python 3.9) stores legacy metadata wrappers.
                 pm._plugin_distinfo.append((plugin_instance, DistFacade(dist)))
